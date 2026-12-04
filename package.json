@@ -1,0 +1,33 @@
+{
+  "name": "pathwright",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Pathwright: AI-native program and project planning platform (base project)",
+  "engines": { "node": ">=20.12" },
+  "workspaces": ["apps/*", "services/*", "packages/*", "infrastructure"],
+  "scripts": {
+    "dev": "concurrently -n api,web -c blue,green \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "tsx watch services/gateway/src/server.ts",
+    "dev:web": "npm run dev -w @pathwright/web",
+    "db:create": "tsx scripts/create-tables.ts",
+    "seed": "tsx scripts/seed.ts",
+    "openapi": "tsx scripts/generate-openapi.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit && npm run typecheck -w @pathwright/web",
+    "test": "vitest run",
+    "test:bdd": "node --import tsx ./node_modules/@cucumber/cucumber/bin/cucumber.js",
+    "test:all": "npm run lint && npm test && npm run test:bdd"
+  },
+  "devDependencies": {
+    "@cucumber/cucumber": "^11.0.0",
+    "@eslint/js": "^9.0.0",
+    "@types/node": "^20.14.0",
+    "concurrently": "^9.0.0",
+    "eslint": "^9.0.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.6.0",
+    "typescript-eslint": "^8.0.0",
+    "vitest": "^2.1.0"
+  }
+}

@@ -1,0 +1,162 @@
+openapi: "3.0.3"
+info:
+  title: Pathwright Notification Service
+  version: "0.1.0"
+  description: "Alerts and activity feeds.\n\nGenerated from packages/shared/src/contracts.ts. Do not edit by hand."
+servers:
+  - url: "http://localhost:4000"
+    description: Local dev API
+security:
+  - bearerAuth: []
+paths:
+  "/notifications":
+    get:
+      operationId: listNotifications
+      summary: List notifications for current user
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+      responses:
+        "200":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Notification"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/notifications/{id}/read":
+    post:
+      operationId: markNotificationRead
+      summary: Mark as read
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Notification"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantId:
+      name: X-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InternalToken:
+      name: X-Internal-Token
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required:
+        - code
+        - message
+    Notification:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+        userId:
+          type: string
+          format: uuid
+        type:
+          type: string
+        title:
+          type: string
+        body:
+          type: string
+        relatedPlanId:
+          type: string
+          format: uuid
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenantId
+        - userId
+        - type
+        - title
+        - body
+        - read
+        - createdAt

@@ -1,0 +1,12 @@
+{
+  "name": "@pathwright/identity",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "src/index.ts",
+  "types": "src/index.ts",
+  "dependencies": {
+    "@pathwright/shared": "*",
+    "@aws-sdk/client-cognito-identity-provider": "^3.600.0"
+  }
+}

@@ -1,0 +1,14 @@
+# Local dependencies only. The Next.js app and API run on the host (npm run dev).
+services:
+  dynamodb-local:
+    image: amazon/dynamodb-local:latest
+    container_name: pathwright-dynamodb
+    command: "-jar DynamoDBLocal.jar -sharedDb -dbPath /data"
+    user: root
+    ports:
+      - "8000:8000"
+    volumes:
+      - dynamodb-data:/data
+
+volumes:
+  dynamodb-data:

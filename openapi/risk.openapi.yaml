@@ -1,0 +1,346 @@
+openapi: "3.0.3"
+info:
+  title: Pathwright Risk / Issue Service
+  version: "0.1.0"
+  description: "Risks, issues, decisions.\n\nGenerated from packages/shared/src/contracts.ts. Do not edit by hand."
+servers:
+  - url: "http://localhost:4000"
+    description: Local dev API
+security:
+  - bearerAuth: []
+paths:
+  "/plans/{planId}/risks":
+    post:
+      operationId: raiseRisk
+      summary: "Raise a risk (publishes RiskRaised)"
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/CreateRiskRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Risk"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+    get:
+      operationId: listRisks
+      summary: List risks
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/Risk"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/plans/{planId}/issues":
+    post:
+      operationId: raiseIssue
+      summary: "Raise an issue (publishes IssueRaised)"
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/CreateIssueRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Issue"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/risks/{riskId}":
+    patch:
+      operationId: updateRisk
+      summary: Update a risk
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: riskId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/UpdateRiskRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Risk"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantId:
+      name: X-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InternalToken:
+      name: X-Internal-Token
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    CreateIssueRequest:
+      type: object
+      properties:
+        title:
+          type: string
+      required:
+        - title
+    CreateRiskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+      required:
+        - title
+        - severity
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required:
+        - code
+        - message
+    Issue:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        planId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        status:
+          type: string
+          enum:
+            - open
+            - resolved
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - planId
+        - title
+        - status
+    Risk:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+        planId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        status:
+          type: string
+          enum:
+            - open
+            - mitigated
+            - closed
+        raisedBy:
+          type: string
+          format: uuid
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenantId
+        - planId
+        - title
+        - severity
+        - status
+    UpdateRiskRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        severity:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+            - critical
+        status:
+          type: string
+          enum:
+            - open
+            - mitigated
+            - closed

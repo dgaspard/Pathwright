@@ -1,0 +1,19 @@
+{
+  "name": "@pathwright/infrastructure",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Minimal AWS CDK stack: DynamoDB (on-demand), Cognito, one Lambda + HTTP API.",
+  "scripts": {
+    "synth": "cdk synth",
+    "diff": "cdk diff",
+    "deploy": "cdk deploy"
+  },
+  "dependencies": {
+    "aws-cdk-lib": "^2.170.0",
+    "constructs": "^10.4.0"
+  },
+  "devDependencies": {
+    "aws-cdk": "^2.170.0",
+    "esbuild": "^0.24.0"
+  }
+}

@@ -1,0 +1,282 @@
+openapi: "3.0.3"
+info:
+  title: Pathwright Work Item / Feature Service
+  version: "0.1.0"
+  description: "Features, deliverables, work items.\n\nGenerated from packages/shared/src/contracts.ts. Do not edit by hand."
+servers:
+  - url: "http://localhost:4000"
+    description: Local dev API
+security:
+  - bearerAuth: []
+paths:
+  "/plans/{planId}/work-items":
+    post:
+      operationId: createWorkItem
+      summary: Create work item
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/CreateWorkItemRequest"
+      responses:
+        "201":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/WorkItem"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+    get:
+      operationId: listWorkItems
+      summary: List work items for plan
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: planId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      responses:
+        "200":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                type: array
+                items:
+                  "$ref": "#/components/schemas/WorkItem"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+  "/work-items/{workItemId}":
+    patch:
+      operationId: updateWorkItem
+      summary: "Update status, priority, or details"
+      parameters:
+        - "$ref": "#/components/parameters/TenantId"
+        - name: workItemId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          "application/json":
+            schema:
+              "$ref": "#/components/schemas/UpdateWorkItemRequest"
+      responses:
+        "200":
+          description: Success
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/WorkItem"
+        "400":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "401":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "403":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+        "404":
+          description: Error
+          content:
+            "application/json":
+              schema:
+                "$ref": "#/components/schemas/Error"
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  parameters:
+    TenantId:
+      name: X-Tenant-Id
+      in: header
+      required: true
+      schema:
+        type: string
+        format: uuid
+    InternalToken:
+      name: X-Internal-Token
+      in: header
+      required: true
+      schema:
+        type: string
+  schemas:
+    CreateWorkItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum:
+            - feature
+            - deliverable
+            - task
+        phaseId:
+          type: string
+          format: uuid
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+      required:
+        - title
+        - type
+    Error:
+      type: object
+      properties:
+        code:
+          type: string
+        message:
+          type: string
+        details:
+          type: object
+          additionalProperties: true
+      required:
+        - code
+        - message
+    UpdateWorkItemRequest:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        status:
+          type: string
+          enum:
+            - backlog
+            - in_progress
+            - done
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+    WorkItem:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        tenantId:
+          type: string
+          format: uuid
+        planId:
+          type: string
+          format: uuid
+        phaseId:
+          type: string
+          format: uuid
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+          enum:
+            - feature
+            - deliverable
+            - task
+        status:
+          type: string
+          enum:
+            - backlog
+            - in_progress
+            - done
+        priority:
+          type: string
+          enum:
+            - low
+            - medium
+            - high
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - tenantId
+        - planId
+        - title
+        - type
+        - status
+        - priority

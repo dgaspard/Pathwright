@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  pull_request:
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+      # Uses package-lock.json when present (commit it after your first `npm install`).
+      - run: npm install --no-audit --no-fund
+      - name: Lint
+        run: npm run lint
+      - name: Unit tests (Vitest, pure domain logic only)
+        run: npm test
+      - name: BDD (Cucumber, in-memory store, placeholder AI)
+        run: npm run test:bdd
+        env:
+          AUTH_MODE: local
+          AI_PROVIDER: placeholder
+          LOG_LEVEL: warn
