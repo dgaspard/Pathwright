@@ -39,7 +39,8 @@ export class PathwrightStack extends Stack {
       selfSignUpEnabled: false,
       signInAliases: { email: true },
       featurePlan: cognito.FeaturePlan.ESSENTIALS,
-      signInPolicy: { allowedFirstAuthFactors: { emailOtp: true, password: false } },
+      // Cognito requires password to stay enabled as a first factor; we only use the EMAIL_OTP flow.
+      signInPolicy: { allowedFirstAuthFactors: { emailOtp: true, password: true } },
       accountRecovery: cognito.AccountRecovery.EMAIL_ONLY,
       removalPolicy: RemovalPolicy.DESTROY,
     });
@@ -47,6 +48,7 @@ export class PathwrightStack extends Stack {
       userPoolClientName: `${prefix}-web`,
       generateSecret: false,
       authFlows: { user: true },
+      disableOAuth: true, // app uses the USER_AUTH API flow, not the hosted UI
     });
 
     // One Lambda serves every service (the gateway composition root). Split later if ever needed.
@@ -54,7 +56,7 @@ export class PathwrightStack extends Stack {
       functionName: `${prefix}-api`,
       entry: path.join(__dirname, '../../services/gateway/src/lambda.ts'),
       handler: 'handler',
-      runtime: lambda.Runtime.NODEJS_20_X,
+      runtime: lambda.Runtime.NODEJS_24_X,
       memorySize: 512,
       timeout: Duration.seconds(30),
       bundling: { minify: true, sourceMap: false },
